@@ -174,16 +174,18 @@ function assembleStyles() {
 		},
 		hexToRgb: {
 			value(hex) {
-				const matches = /[\da-f]{6}|[\da-f]{3}/iv.exec(hex.toString(16));
+				// Only the CSS hex forms: #RGB, #RGBA, #RRGGBB and #RRGGBBAA.
+				// The alpha part is dropped. Anything else is not a color,
+				// so '#12345' does not silently become '#123'.
+				const matches = /^#?(?<color>[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/iv.exec(hex.toString(16));
 				if (!matches) {
 					return [0, 0, 0];
 				}
 
-				let [colorString] = matches;
-
-				if (colorString.length === 3) {
-					colorString = [...colorString].map(character => character + character).join('');
-				}
+				const {color} = matches.groups;
+				const colorString = color.length <= 4
+					? Array.from(color.slice(0, 3), character => character + character).join('')
+					: color.slice(0, 6);
 
 				const integer = Number.parseInt(colorString, 16);
 

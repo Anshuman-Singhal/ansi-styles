@@ -54,6 +54,19 @@ test('support conversion to ansi (16 million colors)', t => {
 	t.is(ansiStyles.bgColor.ansi16m(...ansiStyles.hexToRgb('#FF00FF')), '\u{1B}[48;2;255;0;255m');
 });
 
+test('hexToRgb handles alpha forms and rejects invalid lengths', t => {
+	t.deepEqual(ansiStyles.hexToRgb('#f00'), [255, 0, 0]);
+	t.deepEqual(ansiStyles.hexToRgb('#ff0000'), [255, 0, 0]);
+	// #RGBA and #RRGGBBAA: the alpha part is dropped
+	t.deepEqual(ansiStyles.hexToRgb('#f008'), [255, 0, 0]);
+	t.deepEqual(ansiStyles.hexToRgb('#ff000080'), [255, 0, 0]);
+	// Not a CSS hex form, so fall back to black instead of
+	// matching a shorter color inside the string
+	t.deepEqual(ansiStyles.hexToRgb('#12345'), [0, 0, 0]);
+	t.deepEqual(ansiStyles.hexToRgb('#1234567'), [0, 0, 0]);
+	t.deepEqual(ansiStyles.hexToRgb('gggggg'), [0, 0, 0]);
+});
+
 test('16/256/16m color close escapes', t => {
 	t.is(ansiStyles.color.close, '\u{1B}[39m');
 	t.is(ansiStyles.bgColor.close, '\u{1B}[49m');
